@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
 export default function PrivacyPage() {
   return (
     <LegalPage eyebrow="Privacy" title="Privacy Policy" draft={false}>
-      <p className="effective-date"><strong>{"Effective Date: September 29, 2026"}</strong></p>
+      <p className="effective-date"><strong>{"Effective Date: December 14, 2026"}</strong></p>
       <p>{"Lifeline Legacy Financial Group (“Lifeline Legacy,” “LLFG,” “we,” “us,” or “our”) respects your privacy and is committed to protecting the personal information you share with us."}</p>
       <p>{"This Privacy Policy explains how we collect, use, disclose, and protect information when you visit "}<strong>{"lifelinelegacyfinancial.com"}</strong>{", "}<strong>{"go.lifelinelegacyfinancial.com"}</strong>{", register for an event, complete a financial or retirement assessment, schedule an appointment, communicate with us, or otherwise interact with Lifeline Legacy Financial Group."}</p>
       <h2>{"1. Information We Collect"}</h2>
@@ -91,6 +91,7 @@ export default function PrivacyPage() {
       <p>{"Consent to receive marketing communications is not a condition of purchasing any product or service."}</p>
       <p>{"Message frequency may vary. Message and data rates may apply."}</p>
       <p>{"You may opt out of marketing text messages by replying "}<strong>{"STOP"}</strong>{". You may request assistance by replying "}<strong>{"HELP"}</strong>{"."}</p>
+      <p>{"We do not share mobile phone numbers or text message opt-in information with third parties or affiliates for their own marketing or promotional purposes. We may share this information with service providers that help us send messages on our behalf."}</p>
       <p>{"You may unsubscribe from marketing email by using the unsubscribe link included in the email."}</p>
       <p>{"Opting out of marketing communications does not necessarily prevent us from sending communications that are necessary to complete a transaction, manage an appointment, respond to a request, or service an existing relationship."}</p>
       <h2>{"4. Cookies and Advertising Technologies"}</h2>
