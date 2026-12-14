@@ -170,8 +170,8 @@ export function ContinuityReviewForm() {
       state: String(data.get("state") ?? ""),
       pathway,
       emailConsent: data.get("emailConsent") === "on",
-      smsConsent: data.get("smsConsent") === "on",
-      marketingEmailConsent: data.get("marketingEmailConsent") === "on",
+      smsConsent: data.get("marketingConsent") === "on",
+      marketingEmailConsent: data.get("marketingConsent") === "on",
       website: String(data.get("website") ?? ""),
     };
 
@@ -201,7 +201,7 @@ export function ContinuityReviewForm() {
       return;
     }
     if (!nextContact.emailConsent) {
-      setFormError("Confirm that LLFG may email you about this Review request.");
+      setFormError("Confirm that LLFG may call or email you about this appointment.");
       return;
     }
 
@@ -461,22 +461,18 @@ export function ContinuityReviewForm() {
         <label className="form-consent">
           <input name="emailConsent" type="checkbox" />
           <span>
-            I agree that LLFG may email me about this Continuity Review request and appointment.
-            See the <Link href="/privacy">Privacy Policy</Link>.
+            By scheduling, I agree that Lifeline Legacy Financial Group may call or email me at the contact details I provide about this appointment, including confirmations, reminders, and changes.
           </span>
         </label>
         <label className="form-consent">
-          <input name="smsConsent" type="checkbox" />
+          <input name="marketingConsent" type="checkbox" />
           <span>
-            If I provide a mobile number, I agree to receive non-marketing texts about this request, scheduling, and appointment reminders. Message and data rates may apply. Reply STOP to opt out.
+            Optional: I would also like to receive educational and promotional messages from Lifeline Legacy Financial Group by email and text message. I understand that consent is not required to schedule an appointment or to buy anything. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.
           </span>
         </label>
-        <label className="form-consent">
-          <input name="marketingEmailConsent" type="checkbox" />
-          <span>
-            I would also like occasional educational emails from Lifeline Legacy. This is optional and is not required to request a Review.
-          </span>
-        </label>
+        <p className="form-helper">
+          Read our <Link href="/privacy">Privacy Policy</Link> and <Link href="/terms">Terms of Service</Link>.
+        </p>
         <label className="form-honeypot" aria-hidden="true">
           <span>Website</span>
           <input name="website" tabIndex={-1} autoComplete="off" />

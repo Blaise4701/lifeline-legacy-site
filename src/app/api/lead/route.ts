@@ -613,7 +613,7 @@ function reviewTags(submission: ReviewCommon) {
     "llfg-email-service-consent",
   ];
 
-  if (submission.phone && submission.smsConsent) tags.push("llfg-sms-service-consent");
+  if (submission.phone && submission.smsConsent) tags.push("llfg-sms-marketing-consent");
   if (submission.marketingEmailConsent) tags.push("llfg-email-education-consent");
 
   const eventId = submission.attribution.eventId;
