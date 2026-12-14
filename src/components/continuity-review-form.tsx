@@ -201,7 +201,7 @@ export function ContinuityReviewForm() {
       return;
     }
     if (!nextContact.emailConsent) {
-      setFormError("Confirm that LLFG may call or email you about this appointment.");
+      setFormError("Confirm that LLFG may call or email you about your appointment.");
       return;
     }
 
@@ -461,7 +461,7 @@ export function ContinuityReviewForm() {
         <label className="form-consent">
           <input name="emailConsent" type="checkbox" />
           <span>
-            By scheduling, I agree that Lifeline Legacy Financial Group may call or email me at the contact details I provide about this appointment, including confirmations, reminders, and changes.
+            I agree that Lifeline Legacy Financial Group may call or email me about my appointment, including scheduling, confirmations, reminders, and changes.
           </span>
         </label>
         <label className="form-consent">
