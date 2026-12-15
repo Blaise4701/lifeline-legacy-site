@@ -225,6 +225,8 @@ type GhlUpsertResponse = {
   contact?: {
     id?: string;
   };
+  // True when GHL created a new contact, false when it matched and updated one.
+  new?: boolean;
 };
 
 type GhlTagsResponse = { tags?: string[] };
@@ -657,6 +659,79 @@ async function addEventTags(contactId: string, token: string, tags: string[]) {
   return Array.isArray(result.tags) ? result.tags : null;
 }
 
+// GHL matches existing contacts by email only (Settings > Business Profile > Contact
+// Deduplication). A phone number that is already on file for a different email is not
+// merged. The new contact is tagged instead so staff can review the connection.
+const SHARED_PHONE_TAG = "llfg-shared-phone";
+const FIRST_REGISTERED_FIELD_KEY = "llfg_first_registered_at";
+
+function phoneToE164(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) return `+1${digits}`;
+  if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
+  return digits ? `+${digits}` : "";
+}
+
+// Run before the upsert so the contact being created is not part of the result.
+// Best effort: a failed lookup never blocks the submission.
+async function findContactIdsByPhone(phone: string, token: string, locationId: string) {
+  const e164 = phoneToE164(phone);
+  if (!e164) return [];
+  try {
+    const response = await ghlRequest("/contacts/search", token, {
+      locationId,
+      pageLimit: 5,
+      filters: [{ field: "phone", operator: "eq", value: e164 }],
+    });
+    if (!response.ok) {
+      console.error("GHL phone lookup failed.", { status: response.status });
+      return [];
+    }
+    const result = (await response.json()) as { contacts?: Array<{ id?: string }> };
+    return (result.contacts ?? []).flatMap((contact) => (contact.id ? [contact.id] : []));
+  } catch {
+    console.error("GHL phone lookup failed.");
+    return [];
+  }
+}
+
+function centralDate(date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(date);
+}
+
+// Records the first time this email registered and flags a phone number that was
+// already on file for someone else. Best effort: failures are logged and never
+// block the submission.
+async function recordRegistrationHistory(
+  contactId: string,
+  isNewContact: boolean | undefined,
+  otherPhoneContactIds: string[],
+  token: string,
+) {
+  try {
+    if (isNewContact === true) {
+      const fieldResponse = await ghlRequest(`/contacts/${contactId}`, token, {
+        customFields: [{ key: FIRST_REGISTERED_FIELD_KEY, field_value: centralDate() }],
+      }, "PUT");
+      if (!fieldResponse.ok) console.error("GHL first registered date failed.", { status: fieldResponse.status });
+
+      const sharedWith = otherPhoneContactIds.filter((id) => id !== contactId);
+      if (sharedWith.length) {
+        await addEventTags(contactId, token, [SHARED_PHONE_TAG]);
+        await ghlRequest(`/contacts/${contactId}/notes`, token, {
+          title: "LLFG shared phone number",
+          body: `This phone number was already on file for ${sharedWith.length === 1 ? "another contact" : "other contacts"} with a different email address (${sharedWith.join(", ")}). Contacts were not merged. Review whether this is the same household or person.`,
+        });
+        for (const id of sharedWith) await addEventTags(id, token, [SHARED_PHONE_TAG]);
+      }
+    } else if (isNewContact === undefined) {
+      console.error("GHL upsert response did not say whether the contact was new.");
+    }
+  } catch {
+    console.error("GHL registration history update failed.");
+  }
+}
+
 const changeRequestLabels: Record<RieChangeRequest, string> = {
   cancel: "Cancel my registration",
   workshop: "Change to the Afternoon Workshop (2:00 PM to 5:00 PM)",
@@ -870,6 +945,8 @@ export async function POST(request: Request) {
     createNewIfDuplicateAllowed: false,
   };
 
+  const phoneMatchIds = submission.phone ? await findContactIdsByPhone(submission.phone, token, locationId) : [];
+
   try {
     const upsertResponse = await ghlRequest("/contacts/upsert", token, contactBody);
     if (!upsertResponse.ok) {
@@ -889,6 +966,8 @@ export async function POST(request: Request) {
         { status: 502 },
       );
     }
+
+    await recordRegistrationHistory(contactId, upsertResult.new, phoneMatchIds, token);
 
     if (submission.type === "family-continuity-map-optin") {
       const contactResponse = await ghlRequest(`/contacts/${contactId}`, token, undefined, "GET");
